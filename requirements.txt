@@ -1,0 +1,7 @@
+aiogram>=3.34,<4
+openai>=1.40
+pydantic>=2.7
+pydantic-settings>=2.4
+pyyaml>=6
+tzdata
+certifi

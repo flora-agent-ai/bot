@@ -1,0 +1,167 @@
+day: 5
+title: "Повторяй за мной: циклы"
+goal: "Звание само растёт, когда монет становится больше"
+topics: ["for i = 1, 10", "for i, v in ipairs", "for k, v in pairs", "while", "break"]
+
+steps:
+  - type: doc
+    title: "🔁 День 5: циклы"
+    text: |
+      Представь: нужно проверить 100 монет. Писать 100 строк? Нет! **Цикл** повторяет код сам.
+
+  - type: doc
+    title: "📖 for: повтори N раз"
+    text: |
+      `for i = 1, 3 do` — повтори для i = 1, 2, 3. Блок закрывается `end`.
+    code: |
+      for i = 1, 3 do
+          print("Прыжок " .. i)
+      end
+      -- Прыжок 1
+      -- Прыжок 2
+      -- Прыжок 3
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local total = 0
+      for i = 1, 4 do
+          total += i
+      end
+      print(total)
+    options: ["10", "4", "1234"]
+    answer: 0
+    predict: true
+    explain: "1 + 2 + 3 + 4 = 10."
+    hint: "Сложи все i от 1 до 4."
+
+  - type: fact
+    text: |
+      Третье число в `for` — **шаг**. `for i = 10, 1, -1` считает назад: 10, 9, 8… 🚀
+      Как обратный отсчёт перед стартом ракеты.
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local text = ""
+      for i = 3, 1, -1 do
+          text = text .. i
+      end
+      print(text)
+    options: ["321", "123", "6"]
+    answer: 0
+    predict: true
+    explain: "Шаг -1 — считаем назад: 3, 2, 1, и склеиваем в «321»."
+
+  - type: doc
+    title: "📖 ipairs: по каждому предмету в списке"
+    text: |
+      `ipairs` проходит по списку по порядку и даёт номер и предмет.
+      Если номер не нужен, вместо него пишут `_`.
+    code: |
+      local items = {"меч", "щит"}
+      for i, item in ipairs(items) do
+          print(i .. ": " .. item)
+      end
+      -- 1: меч
+      -- 2: щит
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local prices = {2, 5, 4}
+      local sum = 0
+      for _, p in ipairs(prices) do
+          sum += p
+      end
+      print(sum)
+    options: ["11", "3", "254"]
+    answer: 0
+    predict: true
+    explain: "2 + 5 + 4 = 11."
+
+  - type: fact
+    text: |
+      Для словарей есть `pairs` — он обходит все подписанные отделения.
+      Но порядок у `pairs` **не обещан**: Luau может выдать их в любом порядке. А `ipairs` всегда идёт 1, 2, 3… 📋
+
+  - type: doc
+    title: "📖 while и break"
+    text: |
+      `while` повторяет, **пока** условие правда. `break` — выйти из цикла досрочно.
+    code: |
+      local coins = 0
+      while coins < 3 do
+          coins += 1
+      end
+      print(coins)   -- 3
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local coins = 0
+      while coins < 10 do
+          coins += 3
+      end
+      print(coins)
+    options: ["12", "10", "9"]
+    answer: 0
+    predict: true
+    explain: "0 → 3 → 6 → 9 → 12. При 9 условие ещё true, поэтому прибавили ещё 3. При 12 цикл остановился."
+    hint: "Прибавляй по 3 и проверяй условие перед каждым шагом."
+
+  - type: choice
+    question: "🐞 Найди ошибку! Этот цикл никогда не закончится. Почему?"
+    code: |
+      local n = 1
+      while n < 5 do
+          print(n)
+      end
+    numbered: true
+    options: ["Строка 1", "Строка 2", "Внутри не хватает n += 1"]
+    answer: 2
+    explain: "n всегда 1, условие n < 5 всегда true. Нужно увеличивать n внутри цикла."
+    hint: "Меняется ли n внутри цикла?"
+
+  - type: assemble
+    task: "🧩 Собери цикл, который найдёт самую большую цену:"
+    pieces:
+      - "local prices = {3, 8, 5}"
+      - "local best = 0"
+      - "for _, p in ipairs(prices) do"
+      - "    if p > best then\n        best = p\n    end"
+      - "end"
+      - "print(best)"
+    output: "8"
+    explain: "Цикл идёт по ценам и запоминает самую большую."
+    hint: "Сначала список и best, потом цикл с проверкой внутри, и print — в самом конце."
+
+  - type: poll
+    question: "Что делает break внутри цикла?"
+    options: ["Останавливает цикл", "Начинает цикл заново", "Пропускает одну строку"]
+    answer: 0
+    explain: "break сразу выходит из цикла."
+
+  - type: assemble
+    project: Rules
+    task: |
+      🧩 **Кусочек игры №5: какое звание у игрока?**
+      Функция идёт по списку званий и запоминает последнее, на которое хватает монет.
+      Порядок: начало функции → звание по умолчанию → цикл по званиям с проверкой → ответ → конец.
+    pieces:
+      - "function Rules.titleFor(coins)"
+      - "    local best = Rules.titles[1].title"
+      - "    for _, t in ipairs(Rules.titles) do\n        if coins >= t.coins then\n            best = t.title\n        end\n    end"
+      - "    return best"
+      - "end"
+    extra:
+      - "    return Rules.titles[1].title"
+    explain: "Теперь звание будет расти само: 3 монеты — Искатель, 6 — Король обби. Сохранено в твою игру!"
+    hint: "Ответ — это best, который мы нашли в цикле, а не первое звание."
+
+  - type: doc
+    title: "🏁 День 5 пройден!"
+    text: |
+      Ты научился: `for`, `ipairs`, `pairs`, `while`, `break`.
+      Все правила твоей игры готовы! 🎉
+      **Завтра:** самое интересное — скрипты в мире Roblox: монетки, которые можно собрать 🪙

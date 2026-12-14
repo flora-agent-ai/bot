@@ -1,0 +1,151 @@
+day: 6
+title: "Скрипты в мире Roblox"
+goal: "Монетки собираются и считаются в таблице игроков"
+topics: ["workspace и детали Part", "свойства Transparency и CanCollide", "событие Touched и Connect",
+         "Players и PlayerAdded", "Instance.new и leaderstats", "require и ModuleScript"]
+
+steps:
+  - type: doc
+    title: "🌍 День 6: выходим в мир Roblox"
+    text: |
+      Правила игры готовы. Теперь научим их работать **в мире Roblox**: монетки будут собираться,
+      а счёт — появляться в таблице игроков. Код сегодня — настоящий Roblox!
+
+  - type: doc
+    title: "📖 Мир — это дерево"
+    text: |
+      Всё в игре лежит в «папках»:
+      `workspace` — всё, что видно в мире: платформы, монеты, лава.
+      `Players` — игроки. `ServerScriptService` — скрипты.
+      Деталь мира называется **Part**. Достать её можно по имени через точку:
+    code: |
+      local door = workspace.Door   -- деталь по имени Door
+
+  - type: doc
+    title: "📖 Свойства детали"
+    text: |
+      У каждой детали есть **свойства** — как настройки:
+      `Transparency` — прозрачность (0 — видно, 1 — невидимо),
+      `CanCollide` — можно ли в неё упереться (false — проходишь насквозь).
+    code: |
+      workspace.Door.Transparency = 0.6   -- полупрозрачная
+      workspace.Door.CanCollide = false   -- можно пройти
+
+  - type: choice
+    question: "Что случится после этой строки?"
+    code: |
+      workspace.Coin.Transparency = 1
+    options: ["Монета станет невидимой", "Монета исчезнет из игры навсегда", "Монета станет красной"]
+    answer: 0
+    explain: "Transparency = 1 — полностью прозрачная. Деталь на месте, просто её не видно."
+    hint: "Transparency — прозрачность. 1 — это максимум."
+
+  - type: doc
+    title: "📖 События: «когда… сделай…»"
+    text: |
+      **Событие** — то, что случается в игре. `Touched` — «кто-то коснулся детали».
+      `Connect` отдаёт событию функцию: «когда случится — вызови её».
+      В функцию приходит `hit` — то, что коснулось (например, нога игрока).
+    code: |
+      workspace.Lava.Touched:Connect(function(hit)
+          print("Кто-то наступил на лаву!")
+      end)
+
+  - type: fact
+    text: |
+      Когда игрок наступает на деталь, `Touched` срабатывает **много раз подряд** —
+      отдельно для каждой части тела: левой ноги, правой ноги… 🦶🦶
+      Поэтому в игровых скриптах всегда ставят проверки.
+
+  - type: choice
+    question: "Игрок наступил на монету. Кто такой hit.Parent?"
+    options: ["Персонаж игрока", "Монета", "Весь мир"]
+    answer: 0
+    explain: "hit — часть тела (например, нога), а hit.Parent — тот, кому она принадлежит: персонаж."
+    hint: "У ноги есть «хозяин»."
+
+  - type: doc
+    title: "📖 Игроки и таблица счёта"
+    text: |
+      `Players.PlayerAdded` — событие «зашёл новый игрок».
+      `Instance.new` создаёт новую вещь в игре. Папка с именем **leaderstats** внутри игрока —
+      особая: всё, что в ней лежит, Roblox показывает в таблице справа вверху.
+    code: |
+      Players.PlayerAdded:Connect(function(player)
+          local stats = Instance.new("Folder")
+          stats.Name = "leaderstats"
+          stats.Parent = player
+
+          local coins = Instance.new("IntValue")   -- число
+          coins.Name = "Монеты"
+          coins.Parent = stats
+      end)
+
+  - type: choice
+    question: "🐞 Найди ошибку! Монеты не появляются в таблице игроков. Почему?"
+    code: |
+      local stats = Instance.new("Folder")
+      stats.Name = "Leaderstats"
+      stats.Parent = player
+    numbered: true
+    options: ["Строка 1", "Строка 2", "Строка 3"]
+    answer: 1
+    explain: "Имя должно быть точно `leaderstats` — с маленькой буквы. Roblox различает большие и маленькие буквы."
+    hint: "Сравни имя папки с тем, что в документации выше."
+
+  - type: fact
+    text: |
+      `leaderstats` — договорённость Roblox: папку именно с таким названием игра сама показывает в таблице.
+      Её используют почти все игры на Roblox — от симуляторов до обби 🏆
+
+  - type: doc
+    title: "📖 require: подключаем правила"
+    text: |
+      Твой ящик **Rules** — это **ModuleScript**: модуль с правилами.
+      `require` подключает его к другому скрипту — и все твои функции с дней 1–5 становятся доступны.
+    code: |
+      local Rules = require(game.ServerScriptService.Rules)
+      print(Rules.titleFor(4))   -- Искатель
+
+  - type: assemble
+    roblox: true
+    task: "🧩 Собери скрипт: стекло становится почти прозрачным, когда его касаются."
+    pieces:
+      - "local glass = workspace.Glass"
+      - "glass.Touched:Connect(function(hit)"
+      - "    glass.Transparency = 0.8"
+      - "end)"
+    extra:
+      - "    glass.Transparency = 0"
+    explain: "Чем больше Transparency, тем прозрачнее: 0.8 — почти невидимо."
+    hint: "0 — совсем не прозрачно. Нужно число побольше."
+
+  - type: poll
+    question: "Где в Roblox лежат скрипты, которые управляют игрой?"
+    options: ["ServerScriptService", "Workspace", "Lighting"]
+    answer: 0
+    explain: "Серверные скрипты кладут в ServerScriptService."
+
+  - type: assemble
+    project: Coins
+    roblox: true
+    task: |
+      🧩 **Кусочек игры №6: монетки!** Большой скрипт, собираем блоками.
+      Порядок: подключения → новый игрок и его таблица → монеты и победы → звание (конец игрока) → сбор монет.
+    pieces:
+      - "local Players = game:GetService(\"Players\")\nlocal Rules = require(game.ServerScriptService.Rules)"
+      - "Players.PlayerAdded:Connect(function(player)\n    local stats = Instance.new(\"Folder\")\n    stats.Name = \"leaderstats\"\n    stats.Parent = player"
+      - "    local coins = Instance.new(\"IntValue\")\n    coins.Name = \"Монеты\"\n    coins.Parent = stats\n    local wins = Instance.new(\"IntValue\")\n    wins.Name = \"Победы\"\n    wins.Parent = stats"
+      - "    local title = Instance.new(\"StringValue\")\n    title.Name = \"Звание\"\n    title.Value = Rules.titleFor(0)\n    title.Parent = stats\nend)"
+      - "for _, coin in ipairs(workspace.Coins:GetChildren()) do\n    coin.Touched:Connect(function(hit)\n        local player = Players:GetPlayerFromCharacter(hit.Parent)\n        if player and coin.Transparency == 0 then\n            coin.Transparency = 1\n            local stats = player.leaderstats\n            stats[\"Монеты\"].Value = Rules.addCoins(stats[\"Монеты\"].Value, 1)\n            stats[\"Звание\"].Value = Rules.titleFor(stats[\"Монеты\"].Value)\n            task.wait(10)\n            coin.Transparency = 0\n        end\n    end)\nend"
+    explain: |
+      Монета прячется, начисляет очки через твою `Rules.addCoins`, обновляет звание через `Rules.titleFor`
+      и через 10 секунд появляется снова. Проверка `coin.Transparency == 0` не даёт собрать одну монету дважды. Сохранено в твою игру!
+    hint: "Сначала подключения (Players и Rules), потом всё про нового игрока, а сбор монет — в самом конце."
+
+  - type: doc
+    title: "🏁 День 6 пройден!"
+    text: |
+      Ты научился: `workspace`, свойства деталей, события `Touched` и `Connect`, `leaderstats`, `require`.
+      В твоей игре уже собираются монеты и растут звания 🪙👑
+      **Завтра — финал:** лава, дверь-секрет, финиш — и я пришлю тебе твою игру! 🎮

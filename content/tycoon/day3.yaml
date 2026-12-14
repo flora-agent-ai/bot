@@ -1,0 +1,167 @@
+day: 3
+title: "Деньги капают"
+goal: "Игра находит здание по имени и считает доход"
+topics: ["поиск в списке циклом", "return из цикла", "return двух значений", "pairs по словарю", "сумма дохода"]
+
+steps:
+  - type: doc
+    title: "💸 День 3: деньги капают"
+    text: |
+      Когда игрок наступает на кнопку «Пекарня», игре нужно найти пекарню в списке зданий.
+      А каждую секунду — сложить доход всех купленных зданий. Сегодня научим этому твой тайкон.
+
+  - type: doc
+    title: "📖 Поиск в списке"
+    text: |
+      Идём по списку циклом и сравниваем имена. Нашли — сразу `return`:
+      он **завершает функцию**, дальше цикл не крутится.
+    code: |
+      local function findPrice(list, name)
+          for _, b in ipairs(list) do
+              if b.name == name then
+                  return b.price
+              end
+          end
+          return nil   -- не нашли
+      end
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local list = {
+          { name = "Ларёк", price = 10 },
+          { name = "Пекарня", price = 60 },
+      }
+      local function findPrice(name)
+          for _, b in ipairs(list) do
+              if b.name == name then
+                  return b.price
+              end
+          end
+          return 0
+      end
+      print(findPrice("Пекарня") + findPrice("Ракета"))
+    options: ["60", "70", "0"]
+    answer: 0
+    predict: true
+    explain: "Пекарня нашлась — 60. Ракеты в списке нет — функция вернула 0. Итого 60."
+    hint: "Что вернёт функция, если здания нет в списке?"
+
+  - type: choice
+    question: "🐞 Найди ошибку! Функция проверяет только первое здание. Почему?"
+    code: |
+      local function hasExpensive(list)
+          for _, b in ipairs(list) do
+              if b.price > 100 then
+                  return true
+              end
+              return false
+          end
+      end
+    numbered: true
+    options: ["Строка 3", "Строка 4", "Строка 6"]
+    answer: 2
+    explain: "`return false` внутри цикла завершает функцию уже на первом здании. Ему место — после цикла."
+    hint: "Какой return срабатывает, если первое здание дешёвое?"
+
+  - type: doc
+    title: "📖 Два ответа сразу"
+    text: |
+      Функция в Luau может вернуть **несколько** значений через запятую — например, здание и его номер в списке.
+    code: |
+      local function find(name)
+          -- ...
+          return building, index
+      end
+      local b, i = find("Пекарня")   -- b — здание, i = 2
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local function minmax(a, b)
+          if a < b then
+              return a, b
+          end
+          return b, a
+      end
+      local low, high = minmax(9, 4)
+      print(high - low)
+    options: ["5", "-5", "13"]
+    answer: 0
+    predict: true
+    explain: "minmax(9, 4) вернула 4 и 9. high - low = 9 - 4 = 5."
+
+  - type: fact
+    text: |
+      Roblox написал для Luau **свой компилятор и интерпретатор**, чтобы скрипты работали быстро
+      даже на телефонах. Поэтому в Roblox можно крутить циклы каждую секунду для сотни игроков ⚡
+
+  - type: doc
+    title: "📖 Сумма по словарю"
+    text: |
+      `pairs` обходит словарь. Если нужен только ключ (имя здания), второе имя можно не писать:
+    code: |
+      local owned = { ["Ларёк"] = true, ["Банк"] = true }
+      for name in pairs(owned) do
+          print(name)
+      end
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local income = { ["Ларёк"] = 1, ["Пекарня"] = 5, ["Банк"] = 80 }
+      local owned = { ["Ларёк"] = true, ["Банк"] = true }
+      local total = 0
+      for name in pairs(owned) do
+          total += income[name]
+      end
+      print(total)
+    options: ["81", "86", "2"]
+    answer: 0
+    predict: true
+    explain: "Куплены ларёк (1) и банк (80) — вместе 81 в секунду. Пекарню не купили."
+    hint: "Складываем доход только купленных зданий."
+
+  - type: poll
+    question: "Что делает return внутри цикла?"
+    options: ["Сразу завершает всю функцию", "Переходит к следующему шагу цикла", "Ничего"]
+    answer: 0
+    explain: "return выходит из функции целиком, вместе с циклом."
+
+  - type: assemble
+    project: Tycoon
+    task: |
+      🧩 **Кусочек тайкона №3: найти здание по имени.**
+      Функция возвращает здание и его номер. Порядок: начало → цикл поиска → «не нашли» → конец.
+    pieces:
+      - "function Tycoon.find(name)"
+      - "    for i, b in ipairs(Tycoon.buildings) do\n        if b.name == name then\n            return b, i\n        end\n    end"
+      - "    return nil"
+      - "end"
+    extra:
+      - "    return Tycoon.buildings[1]"
+    explain: "Если здание не нашлось, честно отвечаем nil — а не первое попавшееся. Сохранено в твой тайкон!"
+    hint: "Если ничего не нашли — ответ «пусто»."
+
+  - type: assemble
+    project: Tycoon
+    task: |
+      🧩 **Кусочек тайкона №4: доход в секунду.**
+      Складываем доход всех купленных зданий. Порядок: начало → сумма с нуля → цикл по купленным → ответ → конец.
+    pieces:
+      - "function Tycoon.income()"
+      - "    local total = 0"
+      - "    for name in pairs(Tycoon.owned) do\n        total += Tycoon.find(name).income\n    end"
+      - "    return total"
+      - "end"
+    extra:
+      - "    return 0"
+    explain: "Теперь игра знает, сколько денег начислять каждую секунду. Сохранено в твой тайкон!"
+    hint: "Ответ — накопленная сумма total."
+
+  - type: doc
+    title: "🏁 День 3 пройден!"
+    text: |
+      Ты узнал: поиск в списке, `return` из цикла, два ответа сразу и `pairs`.
+      Твой тайкон умеет искать здания и считать доход 💸
+      **Завтра:** кнопки покупки, которые открываются одна за другой 🟩

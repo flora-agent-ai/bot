@@ -1,0 +1,147 @@
+day: 4
+title: "Кнопки покупки"
+goal: "Кнопки покупают здания и открываются по цепочке"
+topics: ["проверка покупки через and", "следующий элемент списка index + 1", "проверка на nil до использования",
+         "BillboardGui и ClearAllChildren"]
+
+steps:
+  - type: doc
+    title: "🟩 День 4: кнопки покупки"
+    text: |
+      Главная фишка тайкона — **кнопки на полу**. Наступил — заплатил — здание появилось.
+      А после покупки открывается кнопка следующего, более дорогого здания.
+
+  - type: doc
+    title: "📖 Можно ли купить?"
+    text: |
+      Купить можно, если: здание **существует**, его **ещё не купили** и **хватает денег**.
+      Три условия соединяем через `and` — и сразу возвращаем ответ, без `if`.
+    code: |
+      return b ~= nil and not owned[name] and cash >= b.price
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local cash = 100
+      local owned = false
+      print(not owned and cash >= 60)
+    options: ["true", "false", "100"]
+    answer: 0
+    predict: true
+    explain: "not false = true, и 100 >= 60 = true. true and true = true — покупать можно."
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local cash = 50
+      local owned = false
+      print(not owned and cash >= 60)
+    options: ["false", "true", "50"]
+    answer: 0
+    predict: true
+    explain: "Денег 50, а нужно 60 — одно из условий false, значит и всё выражение false."
+    hint: "and — правда, только если ВСЕ части правда."
+
+  - type: doc
+    title: "📖 Цепочка кнопок"
+    text: |
+      Здания лежат в списке по порядку. Купили здание номер `index` — показываем кнопку здания `index + 1`.
+      Если следующего нет (купили ракету), там `nil` — значит, всё куплено.
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local names = {"Ларёк", "Пекарня", "Фабрика"}
+      local index = 2
+      print(names[index + 1])
+    options: ["Фабрика", "Пекарня", "3"]
+    answer: 0
+    predict: true
+    explain: "index + 1 = 3, а names[3] — Фабрика."
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local names = {"Ларёк", "Пекарня"}
+      local nextName = names[3]
+      if nextName then
+          print(nextName)
+      else
+          print("Всё куплено!")
+      end
+    options: ["Всё куплено!", "nil", "Пекарня"]
+    answer: 0
+    predict: true
+    explain: "Третьего здания нет — names[3] = nil, сработала ветка else."
+
+  - type: choice
+    question: "🐞 Найди ошибку! Иногда скрипт падает с ошибкой. В какой строке баг?"
+    code: |
+      local player = Players:GetPlayerFromCharacter(hit.Parent)
+      local cash = player.leaderstats["Деньги"]
+      if not player then
+          return
+      end
+    numbered: true
+    options: ["Строка 1", "Строка 2", "Строка 3"]
+    answer: 1
+    explain: "Если кнопки коснулся не игрок, player = nil, и строка 2 падает. Сначала проверка на nil, потом всё остальное."
+    hint: "Что будет в player, если на кнопку упал мяч?"
+
+  - type: doc
+    title: "📖 Табличка с ценой"
+    text: |
+      Над кнопкой висит табличка «Пекарня — $60». Это **BillboardGui** с текстом внутри.
+      Мы дали её готовой — в скрипте Shop это функция `showButton`.
+      А после покупки табличку убираем: `button:ClearAllChildren()` удаляет всё, что лежит внутри кнопки.
+
+  - type: fact
+    text: |
+      **BillboardGui** всегда повёрнут к камере игрока — поэтому табличку с ценой видно с любой стороны,
+      как бы игрок ни ходил вокруг 👀
+
+  - type: poll
+    question: "Зачем после покупки делать кнопку прозрачной и проверять Transparency?"
+    options: ["Чтобы здание нельзя было купить дважды", "Чтобы кнопка стала красивее", "Чтобы сэкономить деньги"]
+    answer: 0
+    explain: "Прозрачная кнопка = уже нажата. Скрипт видит это и не продаёт здание второй раз."
+
+  - type: assemble
+    project: Tycoon
+    task: |
+      🧩 **Кусочек тайкона №5: можно ли купить?**
+      Порядок: начало → найти здание → ответ из трёх условий → конец.
+    pieces:
+      - "function Tycoon.canBuy(cash, name)"
+      - "    local b = Tycoon.find(name)"
+      - "    return b ~= nil and not Tycoon.owned[name] and cash >= b.price"
+      - "end"
+    extra:
+      - "    return cash >= 0"
+    explain: "Три проверки в одной строке: здание есть, ещё не куплено, денег хватает. Сохранено в твой тайкон!"
+    hint: "cash >= 0 разрешит купить что угодно бесплатно 😅"
+
+  - type: assemble
+    project: Shop
+    roblox: true
+    task: |
+      🧩 **Кусочек тайкона №6: магазин!** Большой скрипт, собираем блоками.
+      Порядок: показать первую кнопку → кнопки ловят касание (и проверяют, кто это) →
+      проверка денег и оплата → здание появляется → открыть следующую кнопку.
+    pieces:
+      - "showButton(workspace.Buttons[Tycoon.buildings[1].name])"
+      - "for _, button in ipairs(workspace.Buttons:GetChildren()) do\n    button.Touched:Connect(function(hit)\n        local player = Players:GetPlayerFromCharacter(hit.Parent)\n        if not player or player ~= Tycoon.owner or button.Transparency == 1 then\n            return\n        end"
+      - "        local cash = player.leaderstats[\"Деньги\"]\n        local info, index = Tycoon.find(button.Name)\n        if Tycoon.canBuy(cash.Value, button.Name) then\n            cash.Value -= info.price\n            Tycoon.owned[button.Name] = true"
+      - "            workspace.Buildings[button.Name].Transparency = 0\n            workspace.Buildings[button.Name].CanCollide = true\n            button.Transparency = 1\n            button:ClearAllChildren()"
+      - "            local nextInfo = Tycoon.buildings[index + 1]\n            if nextInfo then\n                showButton(workspace.Buttons[nextInfo.name])\n            end\n        end\n    end)\nend"
+    explain: |
+      Кнопка пускает только владельца, берёт деньги через твою `Tycoon.canBuy`, показывает здание
+      и открывает следующую кнопку. Сохранено в твой тайкон!
+    hint: "Сначала первая кнопка, потом проверка «кто наступил», оплата, здание и — в конце — следующая кнопка."
+
+  - type: doc
+    title: "🏁 День 4 пройден!"
+    text: |
+      Ты узнал: проверки через `and`, цепочку `index + 1`, проверку на `nil` и таблички BillboardGui.
+      В твоём тайконе работает магазин 🟩
+      **Завтра — финал:** владелец, доход каждую секунду — и я пришлю тебе твой тайкон! 🎮

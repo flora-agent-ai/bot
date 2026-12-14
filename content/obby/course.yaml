@@ -1,0 +1,56 @@
+order: 1
+emoji: "🏃"
+title: "Обби: Luau за 7 дней"
+about: "Основы Luau с нуля. Собираешь обби с монетами, лавой, дверью-секретом и званиями."
+map: obby
+name_var: game_name
+project: "Свой обби в Roblox с монетами, лавой, дверью и званиями"
+
+# Программа курса. Тексты уроков — в файлах dayN.yaml.
+# topics — темы, которые ребёнок знает к концу дня: квиз спрашивает только по ним.
+plan:
+  - day: 1
+    title: "Первый скрипт"
+    goal: "Настройки твоей игры: название, цена монеты и двери"
+    topics: ["print", "комментарии --", "переменные local", "числа и + - * /", "+= и -=", "строки и склейка .."]
+  - day: 2
+    title: "Игра принимает решения"
+    goal: "Дверь открывается, только если хватает монет"
+    topics: ["true и false", "сравнения == ~= < > <= >=", "if then else end", "elseif", "and, or, not"]
+  - day: 3
+    title: "Свои команды: функции"
+    goal: "Функция addCoins начисляет монеты"
+    topics: ["function и end", "параметры функции", "return", "локальные и глобальные переменные"]
+  - day: 4
+    title: "Инвентарь: таблицы"
+    goal: "Звания игрока: от Новичка до Короля обби"
+    topics: ["таблица-список {}", "индексы с 1", "# длина таблицы", "table.insert", "таблица-словарь ключ = значение"]
+  - day: 5
+    title: "Повторяй за мной: циклы"
+    goal: "Звание само растёт, когда монет становится больше"
+    topics: ["for i = 1, 10", "for i, v in ipairs", "for k, v in pairs", "while", "break"]
+  - day: 6
+    title: "Скрипты в мире Roblox"
+    goal: "Монетки собираются и считаются в таблице игроков"
+    topics: ["workspace и детали Part", "свойства Transparency и CanCollide", "событие Touched и Connect",
+             "Players и PlayerAdded", "Instance.new и leaderstats", "require и ModuleScript"]
+  - day: 7
+    title: "Твоя игра готова"
+    goal: "Лава, дверь и финиш — и публикация игры в Roblox"
+    topics: ["Humanoid и Health", "FindFirstChild", "GetPlayerFromCharacter", "защита от повторов таблицей",
+             "публикация игры из Roblox Studio"]
+
+# Игра ученика: скрипты, которые он сам собирает в шагах с project:.
+# Кусочки встают в файл по порядку дней. Карта (платформы, монеты, лава, дверь, финиш) — готовый шаблон.
+game:
+  - name: Rules
+    class: ModuleScript
+    header: |
+      -- Правила твоей игры. Каждый кусочек ты собрал сам на уроках.
+      local Rules = {}
+    footer: |
+      return Rules
+  - name: Coins
+    class: Script
+  - name: Obby
+    class: Script

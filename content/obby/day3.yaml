@@ -1,0 +1,161 @@
+day: 3
+title: "Свои команды: функции"
+goal: "Функция addCoins начисляет монеты"
+topics: ["function и end", "параметры функции", "return", "локальные и глобальные переменные"]
+
+steps:
+  - type: doc
+    title: "🪙 День 3: свои команды"
+    text: |
+      `print` — это команда, которую придумали за тебя. Сегодня ты научишься придумывать **свои**.
+      Такие команды называются **функциями**.
+
+  - type: doc
+    title: "📖 Функция = рецепт"
+    text: |
+      Функцию один раз описывают, а потом **вызывают** сколько угодно раз — по имени со скобками.
+      В скобках — **параметры**: то, что функция получает на вход.
+    code: |
+      local function greet(name)
+          print("Привет, " .. name .. "!")
+      end
+
+      greet("Робо")    -- Привет, Робо!
+      greet("Нова")    -- Привет, Нова!
+
+  - type: choice
+    question: "Сколько раз напечатается «Прыг!»?"
+    code: |
+      local function jump()
+          print("Прыг!")
+      end
+      jump()
+      jump()
+    options: ["1 раз", "2 раза", "3 раза"]
+    answer: 1
+    explain: "Описание функции само ничего не делает. «Прыг!» печатается при каждом вызове `jump()` — их два."
+    hint: "Считай строчки, где есть jump() со скобками."
+
+  - type: doc
+    title: "📖 return: функция отвечает"
+    text: |
+      `return` возвращает результат. Его можно положить в переменную или сразу напечатать.
+    code: |
+      local function double(n)
+          return n * 2
+      end
+
+      local big = double(5)
+      print(big)    -- 10
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local function double(n)
+          return n * 2
+      end
+      print(double(4))
+    options: ["8", "4", "42"]
+    answer: 0
+    predict: true
+    explain: "double(4) возвращает 4 * 2 = 8."
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local function add(a, b)
+          return a + b
+      end
+      print(add(2, 3) + add(1, 1))
+    options: ["7", "5", "2311"]
+    answer: 0
+    predict: true
+    explain: "add(2, 3) = 5, add(1, 1) = 2, вместе 7."
+    hint: "Посчитай каждый вызов отдельно, потом сложи."
+
+  - type: fact
+    text: |
+      В Luau функцию можно положить в переменную или передать другой функции — как число или текст.
+      Именно так работают события в Roblox: ты отдаёшь игре функцию со словами «вызови её, когда игрок коснётся лавы» 🔥
+
+  - type: doc
+    title: "📖 local: у каждой функции своя комната"
+    text: |
+      Переменная с `local` внутри функции живёт только **внутри** неё.
+      Снаружи её не видно — даже если имя совпадает.
+    code: |
+      local x = 1
+      local function change()
+          local x = 5   -- это другая x, внутри функции
+      end
+      change()
+      print(x)   -- 1
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local score = 10
+      local function reset()
+          local score = 0
+      end
+      reset()
+      print(score)
+    options: ["10", "0", "nil"]
+    answer: 0
+    predict: true
+    explain: "Внутри reset создалась своя score. Внешняя осталась 10."
+    hint: "local внутри функции создаёт новую переменную только для неё."
+
+  - type: choice
+    question: "🐞 Найди ошибку! В какой строке баг?"
+    code: |
+      local function hello()
+          print("Привет")
+      end
+      hello
+    numbered: true
+    options: ["Строка 1", "Строка 2", "Строка 3", "Строка 4"]
+    answer: 3
+    explain: "Чтобы вызвать функцию, нужны скобки: `hello()`."
+    hint: "Как мы вызываем print? Чего не хватает?"
+
+  - type: assemble
+    task: "🧩 Собери функцию, которая возводит число в квадрат, и выведи квадрат 3:"
+    pieces:
+      - "local function square(n)"
+      - "    return n * n"
+      - "end"
+      - "print(square(3))"
+    extra:
+      - "    return n + n"
+    output: "9"
+    explain: "Квадрат — число, умноженное само на себя: 3 * 3 = 9."
+    hint: "Квадрат — это умножение, а не сложение."
+
+  - type: poll
+    question: "Что делает return?"
+    options: ["Отдаёт результат функции", "Повторяет функцию", "Удаляет переменную"]
+    answer: 0
+    explain: "return возвращает ответ тому, кто вызвал функцию."
+
+  - type: assemble
+    project: Rules
+    task: |
+      🧩 **Кусочек игры №3: начисляем монеты.**
+      Функция получает, сколько монет было (`current`) и сколько подобрали (`amount`),
+      и возвращает новое количество. Каждая монета стоит `Rules.coinValue`.
+    pieces:
+      - "function Rules.addCoins(current, amount)"
+      - "    return current + amount * Rules.coinValue"
+      - "end"
+    extra:
+      - "    return current - amount * Rules.coinValue"
+    explain: "Теперь игра умеет считать монеты. Сохранено в твою игру!"
+    hint: "Монеты прибавляются, а не отнимаются."
+
+  - type: doc
+    title: "🏁 День 3 пройден!"
+    text: |
+      Ты научился: `function`, параметры, `return`, `local` внутри функций.
+      Твоя игра умеет считать монеты 🪙
+      **Завтра:** таблицы — придумаем звания для игроков 👑

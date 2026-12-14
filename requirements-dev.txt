@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+pytest-asyncio>=0.24
+pillow>=11  # только для python -m app.covers (рисует обложки статей)

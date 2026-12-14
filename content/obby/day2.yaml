@@ -1,0 +1,186 @@
+day: 2
+title: "Игра принимает решения"
+goal: "Дверь открывается, только если хватает монет"
+topics: ["true и false", "сравнения == ~= < > <= >=", "if then else end", "elseif", "and, or, not"]
+
+steps:
+  - type: doc
+    title: "🚪 День 2: игра принимает решения"
+    text: |
+      В твоём обби будет **дверь-секрет**: она откроется, только если игрок собрал достаточно монет.
+      Для этого игре нужно уметь **сравнивать** и **выбирать**. Поехали!
+
+  - type: doc
+    title: "📖 Да или нет: true и false"
+    text: |
+      Сравнение отвечает **true** (правда) или **false** (ложь):
+      `>` больше, `<` меньше, `>=` больше или равно, `<=` меньше или равно, `==` равно, `~=` не равно.
+    code: |
+      print(7 > 5)    -- true
+      print(3 == 4)   -- false
+      print(3 ~= 4)   -- true: 3 не равно 4
+
+  - type: fact
+    text: |
+      Почти во всех языках «не равно» пишут `!=`, а в Lua и Luau — `~=`.
+      Волнистая черта — как будто знак «равно» покачали 🌊
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local coins = 5
+      print(coins >= 5)
+    options: ["true", "false", "5"]
+    answer: 0
+    predict: true
+    explain: "`>=` — «больше или равно». 5 равно 5, значит true."
+    hint: ">= — это «больше ИЛИ равно»."
+
+  - type: doc
+    title: "📖 Если… то… иначе"
+    text: |
+      `if` проверяет условие. Если оно true — выполняется код после `then`, иначе — после `else`.
+      Блок всегда закрывается словом `end`.
+    code: |
+      local coins = 7
+      if coins >= 5 then
+          print("Дверь открыта")
+      else
+          print("Нужно больше монет")
+      end
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local coins = 2
+      if coins >= 5 then
+          print("Дверь открыта")
+      else
+          print("Нужно больше монет")
+      end
+    options: ["Дверь открыта", "Нужно больше монет", "Ничего"]
+    answer: 1
+    predict: true
+    explain: "2 меньше 5, условие false — сработала ветка else."
+    hint: "Хватает ли 2 монет, если нужно 5?"
+
+  - type: doc
+    title: "📖 elseif: много вариантов"
+    text: |
+      Если вариантов больше двух, добавь `elseif`. Luau проверяет условия **сверху вниз**
+      и выполняет только первое подходящее.
+    code: |
+      if coins >= 10 then
+          print("Богач")
+      elseif coins >= 3 then
+          print("Неплохо")
+      else
+          print("Пусто")
+      end
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local coins = 12
+      if coins >= 3 then
+          print("Неплохо")
+      elseif coins >= 10 then
+          print("Богач")
+      else
+          print("Пусто")
+      end
+    options: ["Неплохо", "Богач", "Неплохо и Богач"]
+    answer: 0
+    predict: true
+    explain: "12 >= 3 — уже true, поэтому сработала первая ветка, а до «Богача» очередь не дошла. Порядок условий важен!"
+    hint: "Luau проверяет сверху вниз и останавливается на первом true."
+
+  - type: fact
+    text: |
+      В Luau «ложью» считаются только `false` и `nil`. Всё остальное — правда, **даже число 0**!
+      В некоторых других языках 0 — это ложь, так что тут легко запутаться 🤯
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      if 0 then
+          print("да")
+      else
+          print("нет")
+      end
+    options: ["да", "нет", "0"]
+    answer: 0
+    predict: true
+    explain: "0 в Luau — это правда. Ложь только false и nil."
+
+  - type: doc
+    title: "📖 and, or, not"
+    text: |
+      `and` — оба условия правда. `or` — хотя бы одно. `not` — наоборот.
+    code: |
+      local hasKey = true
+      local coins = 3
+      print(hasKey and coins >= 5)   -- false: монет мало
+      print(hasKey or coins >= 5)    -- true: ключ есть
+      print(not hasKey)              -- false
+
+  - type: choice
+    question: "🐞 Найди ошибку! В какой строке баг?"
+    code: |
+      local coins = 6
+      if coins > 5
+          print("Много монет!")
+      end
+    numbered: true
+    options: ["Строка 1", "Строка 2", "Строка 3", "Строка 4"]
+    answer: 1
+    explain: "После условия обязательно слово `then`: `if coins > 5 then`."
+    hint: "Чего не хватает после условия в if?"
+
+  - type: assemble
+    task: "🧩 Собери код, который напишет «Игра окончена», когда жизней не осталось:"
+    pieces:
+      - "local lives = 0"
+      - "if lives == 0 then"
+      - "    print(\"Игра окончена\")"
+      - "end"
+    extra:
+      - "if lives = 0 then"
+    output: "Игра окончена"
+    explain: "Для сравнения нужно `==`, а одно `=` — это «положить в коробку»."
+    hint: "Сравнивают двумя знаками равно: ==."
+
+  - type: poll
+    question: "Какой знак значит «не равно» в Luau?"
+    options: ["~=", "!=", "<>"]
+    answer: 0
+    explain: "В Luau «не равно» — это ~="
+
+  - type: doc
+    title: "🧩 Кусочек игры: дверь-секрет"
+    text: |
+      Теперь научим игру решать, открывать ли дверь.
+      Мы завернём проверку в `function … end` — это «команда» с именем `canOpenDoor`.
+      `return` — ответ команды: true (открыть) или false (нет). Подробно про функции — завтра!
+
+  - type: assemble
+    project: Rules
+    task: |
+      🧩 **Кусочек игры №2: можно ли открыть дверь?**
+      Порядок: начало команды → если монет хватает, ответ true → иначе ответ false → конец команды.
+    pieces:
+      - "function Rules.canOpenDoor(coins)"
+      - "    if coins >= Rules.doorPrice then\n        return true"
+      - "    else\n        return false\n    end"
+      - "end"
+    extra:
+      - "    if coins <= Rules.doorPrice then\n        return true"
+    explain: "Дверь откроется, только если монет **больше или столько же**, сколько стоит дверь. Сохранено в твою игру!"
+    hint: "Нужно «монет больше или равно цене» — это >=."
+
+  - type: doc
+    title: "🏁 День 2 пройден!"
+    text: |
+      Ты научился: `true`/`false`, сравнения, `if`/`elseif`/`else`, `and`/`or`/`not`.
+      В твоей игре появилась дверь-секрет 🚪
+      **Завтра:** свои команды-функции — научим игру начислять монеты 🪙

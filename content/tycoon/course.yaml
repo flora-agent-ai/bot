@@ -1,0 +1,66 @@
+order: 2
+emoji: "🏭"
+title: "Тайкон: своя денежная империя"
+about: "Продолжение после Обби. С нуля собираешь тайкон: здания приносят всё больше денег, а кнопки покупки открываются по цепочке."
+requires: obby  # открывается после курса Обби: здесь нужны функции, таблицы, циклы и события
+map: tycoon
+name_var: tycoon_name
+project: "Свой тайкон: ларёк → пекарня → фабрика → банк → ракета"
+
+plan:
+  - day: 1
+    title: "Как устроен тайкон"
+    goal: "Настройки тайкона: название, стартовые деньги, владелец"
+    topics: ["игровой цикл тайкона", "владелец участка", "общий модуль через require", "nil — «пусто»", "словарь купленных зданий"]
+  - day: 2
+    title: "Здания: доход всё больше"
+    goal: "Пять зданий — каждое дороже и прибыльнее прошлого"
+    topics: ["таблица зданий", "цена и доход", "окупаемость = цена / доход", "рост цен *="]
+  - day: 3
+    title: "Деньги капают"
+    goal: "Игра находит здание по имени и считает доход"
+    topics: ["поиск в списке циклом", "return из цикла", "return двух значений", "pairs по словарю", "сумма дохода"]
+  - day: 4
+    title: "Кнопки покупки"
+    goal: "Кнопки покупают здания и открываются по цепочке"
+    topics: ["проверка покупки через and", "следующий элемент списка index + 1", "проверка на nil до использования",
+             "BillboardGui и ClearAllChildren"]
+  - day: 5
+    title: "Тайкон готов"
+    goal: "Владелец участка и доход каждую секунду — и публикация"
+    topics: ["while true do и task.wait", "где ставить бесконечный цикл", "PlayerRemoving", "DataStoreService (идея)"]
+
+game:
+  - name: Tycoon
+    class: ModuleScript
+    header: |
+      -- Правила твоего тайкона. Каждый кусочек ты собрал сам на уроках.
+      -- Модуль общий: Money и Shop получают через require одну и ту же таблицу Tycoon.
+      local Tycoon = {}
+    footer: |
+      return Tycoon
+  - name: Shop
+    class: Script
+    header: |
+      -- Готовая рамка: подключения и табличка с ценой над кнопкой.
+      local Players = game:GetService("Players")
+      local Tycoon = require(game.ServerScriptService.Tycoon)
+
+      local function showButton(button)
+          local info = Tycoon.find(button.Name)
+          button.Transparency = 0
+          local gui = Instance.new("BillboardGui")
+          gui.Size = UDim2.new(0, 220, 0, 50)
+          gui.StudsOffset = Vector3.new(0, 3, 0)
+          gui.Parent = button
+          local label = Instance.new("TextLabel")
+          label.Size = UDim2.new(1, 0, 1, 0)
+          label.BackgroundTransparency = 1
+          label.TextScaled = true
+          label.TextColor3 = Color3.new(1, 1, 1)
+          label.TextStrokeTransparency = 0
+          label.Text = info.name .. " — $" .. info.price
+          label.Parent = gui
+      end
+  - name: Money
+    class: Script

@@ -1,0 +1,197 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Item class="Workspace" referent="RBX00000000000000000000000000000001">
+<Properties><string name="Name">Workspace</string></Properties>
+<Item class="SpawnLocation" referent="RBX00000000000000000000000000000002">
+<Properties><string name="Name">SpawnLocation</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><Color3uint8 name="Color3uint8">4288914085</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Folder" referent="RBX00000000000000000000000000000003">
+<Properties><string name="Name">Platforms</string></Properties>
+<Item class="Part" referent="RBX00000000000000000000000000000004">
+<Properties><string name="Name">Platform1</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>12</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4279069100</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000005">
+<Properties><string name="Name">Platform2</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>1.5</Y><Z>24</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4294298928</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000006">
+<Properties><string name="Name">Platform3</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3</Y><Z>36</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4283144011</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000007">
+<Properties><string name="Name">Platform4</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3</Y><Z>48</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4291045404</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000008">
+<Properties><string name="Name">Platform5</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>4.5</Y><Z>60</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4285215356</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000009">
+<Properties><string name="Name">Platform6</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>72</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4292511041</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000000A">
+<Properties><string name="Name">Platform7</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4278497260</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000000B">
+<Properties><string name="Name">Platform8</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>7.5</Y><Z>96</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3><Color3uint8 name="Color3uint8">4294928076</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX0000000000000000000000000000000C">
+<Properties><string name="Name">Coins</string></Properties>
+<Item class="Part" referent="RBX0000000000000000000000000000000D">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3.5</Y><Z>12</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000000E">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>4.5</Y><Z>24</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000000F">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>36</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000010">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>48</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000011">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>7.5</Y><Z>60</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000012">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>72</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000013">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>84</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000014">
+<Properties><string name="Name">Coin</string><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><CoordinateFrame name="CFrame"><X>0</X><Y>10.5</Y><Z>96</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame><Vector3 name="size"><X>0.4</X><Y>3</Y><Z>3</Z></Vector3><Color3uint8 name="Color3uint8">4294956800</Color3uint8><token name="Material">288</token><token name="shape">2</token><float name="Transparency">0</float></Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX00000000000000000000000000000015">
+<Properties><string name="Name">Lava</string></Properties>
+<Item class="Part" referent="RBX00000000000000000000000000000016">
+<Properties><string name="Name">LavaStrip</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3.7</Y><Z>48</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>0.4</Y><Z>2</Z></Vector3><Color3uint8 name="Color3uint8">4294917120</Color3uint8><token name="Material">288</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000017">
+<Properties><string name="Name">LavaStrip</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6.7</Y><Z>84</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>0.4</Y><Z>2</Z></Vector3><Color3uint8 name="Color3uint8">4294917120</Color3uint8><token name="Material">288</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000018">
+<Properties><string name="Name">LavaFloor</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-8</Y><Z>60</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>60</X><Y>1</Y><Z>160</Z></Vector3><Color3uint8 name="Color3uint8">4294917120</Color3uint8><token name="Material">288</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+</Item>
+<Item class="Part" referent="RBX00000000000000000000000000000019">
+<Properties><string name="Name">EndPlatform</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>7.5</Y><Z>110</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><Color3uint8 name="Color3uint8">4288914085</Color3uint8><token name="Material">256</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000001A">
+<Properties><string name="Name">Door</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>13.0</Y><Z>106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>10</Y><Z>1</Z></Vector3><Color3uint8 name="Color3uint8">4285087784</Color3uint8><token name="Material">512</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+<Item class="Part" referent="RBX0000000000000000000000000000001B">
+<Properties><string name="Name">Finish</string><bool name="Anchored">true</bool><bool name="CanCollide">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>8.1</Y><Z>112</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>8</X><Y>0.2</Y><Z>6</Z></Vector3><Color3uint8 name="Color3uint8">4278255360</Color3uint8><token name="Material">288</token><token name="shape">1</token><float name="Transparency">0</float></Properties>
+</Item>
+</Item>
+<Item class="ServerScriptService" referent="RBX0000000000000000000000000000001C">
+<Properties><string name="Name">ServerScriptService</string></Properties>
+<Item class="ModuleScript" referent="RBX0000000000000000000000000000001D">
+<Properties><string name="Name">Rules</string><ProtectedString name="Source">-- Правила твоей игры. Каждый кусочек ты собрал сам на уроках.
+local Rules = {}
+
+-- День 1
+Rules.gameName = "Мой обби"
+Rules.coinValue = 1
+Rules.doorPrice = 5
+
+-- День 2
+function Rules.canOpenDoor(coins)
+    if coins &gt;= Rules.doorPrice then
+        return true
+    else
+        return false
+    end
+end
+
+-- День 3
+function Rules.addCoins(current, amount)
+    return current + amount * Rules.coinValue
+end
+
+-- День 4
+Rules.titles = {
+    { coins = 0, title = "Новичок" },
+    { coins = 3, title = "Искатель" },
+    { coins = 6, title = "Король обби" },
+}
+
+-- День 5
+function Rules.titleFor(coins)
+    local best = Rules.titles[1].title
+    for _, t in ipairs(Rules.titles) do
+        if coins &gt;= t.coins then
+            best = t.title
+        end
+    end
+    return best
+end
+
+return Rules
+</ProtectedString></Properties>
+</Item>
+<Item class="Script" referent="RBX0000000000000000000000000000001E">
+<Properties><string name="Name">Coins</string><ProtectedString name="Source">-- День 6
+local Players = game:GetService("Players")
+local Rules = require(game.ServerScriptService.Rules)
+Players.PlayerAdded:Connect(function(player)
+    local stats = Instance.new("Folder")
+    stats.Name = "leaderstats"
+    stats.Parent = player
+    local coins = Instance.new("IntValue")
+    coins.Name = "Монеты"
+    coins.Parent = stats
+    local wins = Instance.new("IntValue")
+    wins.Name = "Победы"
+    wins.Parent = stats
+    local title = Instance.new("StringValue")
+    title.Name = "Звание"
+    title.Value = Rules.titleFor(0)
+    title.Parent = stats
+end)
+for _, coin in ipairs(workspace.Coins:GetChildren()) do
+    coin.Touched:Connect(function(hit)
+        local player = Players:GetPlayerFromCharacter(hit.Parent)
+        if player and coin.Transparency == 0 then
+            coin.Transparency = 1
+            local stats = player.leaderstats
+            stats["Монеты"].Value = Rules.addCoins(stats["Монеты"].Value, 1)
+            stats["Звание"].Value = Rules.titleFor(stats["Монеты"].Value)
+            task.wait(10)
+            coin.Transparency = 0
+        end
+    end)
+end
+</ProtectedString></Properties>
+</Item>
+<Item class="Script" referent="RBX0000000000000000000000000000001F">
+<Properties><string name="Name">Obby</string><ProtectedString name="Source">-- День 7
+local Players = game:GetService("Players")
+local Rules = require(game.ServerScriptService.Rules)
+local winners = {}
+print("Игра " .. Rules.gameName .. " запущена!")
+for _, lava in ipairs(workspace.Lava:GetChildren()) do
+    lava.Touched:Connect(function(hit)
+        local humanoid = hit.Parent:FindFirstChild("Humanoid")
+        if humanoid then
+            humanoid.Health = 0
+        end
+    end)
+end
+workspace.Door.Touched:Connect(function(hit)
+    local player = Players:GetPlayerFromCharacter(hit.Parent)
+    if player and Rules.canOpenDoor(player.leaderstats["Монеты"].Value) then
+        workspace.Door.Transparency = 0.6
+        workspace.Door.CanCollide = false
+    end
+end)
+workspace.Finish.Touched:Connect(function(hit)
+    local player = Players:GetPlayerFromCharacter(hit.Parent)
+    if player and not winners[player] then
+        winners[player] = true
+        player.leaderstats["Победы"].Value += 1
+        player:LoadCharacter()
+        task.wait(2)
+        winners[player] = nil
+    end
+end)
+</ProtectedString></Properties>
+</Item>
+</Item>
+</roblox>

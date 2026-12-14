@@ -1,0 +1,109 @@
+day: 7
+title: "Твоя игра готова"
+goal: "Лава, дверь и финиш — и публикация игры в Roblox"
+topics: ["Humanoid и Health", "FindFirstChild", "GetPlayerFromCharacter", "защита от повторов таблицей",
+         "публикация игры из Roblox Studio"]
+
+steps:
+  - type: doc
+    title: "🏆 День 7: финал!"
+    text: |
+      Сегодня ты соберёшь последний скрипт: **лава**, **дверь-секрет** и **финиш**.
+      А потом я пришлю тебе файл с твоей игрой — её можно открыть в Roblox Studio и опубликовать!
+
+  - type: doc
+    title: "📖 Humanoid — «жизнь» персонажа"
+    text: |
+      У каждого персонажа есть **Humanoid**: в нём здоровье `Health`, скорость `WalkSpeed` и прыжок.
+      Если `Health` стало 0 — персонаж проиграл и появится на старте.
+    code: |
+      humanoid.Health = 0      -- проигрыш
+      humanoid.WalkSpeed = 32  -- бегать в 2 раза быстрее
+
+  - type: choice
+    question: "Что сделает эта строка, если игрок коснулся лавы?"
+    code: |
+      humanoid.Health = 0
+    options: ["Игрок проиграет и появится на старте", "Игрок станет бессмертным", "Лава исчезнет"]
+    answer: 0
+    explain: "Здоровье 0 — проигрыш. Roblox сам вернёт игрока на точку старта."
+
+  - type: doc
+    title: "📖 FindFirstChild: найди, если есть"
+    text: |
+      Лавы может коснуться не только игрок, но и, например, мяч. У мяча нет Humanoid!
+      `FindFirstChild` ищет вещь по имени и возвращает **nil**, если её нет — и игра не сломается.
+    code: |
+      local humanoid = hit.Parent:FindFirstChild("Humanoid")
+      if humanoid then
+          humanoid.Health = 0
+      end
+
+  - type: choice
+    question: "Зачем нужна проверка `if humanoid then`?"
+    options: ["Чтобы игра не сломалась, если лавы коснулся не игрок", "Чтобы лава стала красной", "Она не нужна"]
+    answer: 0
+    explain: "Если Humanoid не нашёлся, humanoid = nil, и строка humanoid.Health вызвала бы ошибку."
+
+  - type: fact
+    text: |
+      Roblox Studio — **бесплатная** программа, в которой сделаны все игры Roblox.
+      Сегодня ты откроешь в ней свою игру и сможешь менять её дальше сам 💻
+
+  - type: doc
+    title: "📖 Защита от повторов"
+    text: |
+      Помнишь, `Touched` срабатывает много раз подряд? Чтобы победа засчиталась один раз,
+      запомним победителя в таблице, а через пару секунд забудем.
+    code: |
+      local winners = {}
+      if not winners[player] then
+          winners[player] = true
+          -- засчитываем победу один раз
+      end
+
+  - type: choice
+    question: "Что выведет код?"
+    code: |
+      local winners = {}
+      local name = "Робо"
+      if not winners[name] then
+          winners[name] = true
+          print("Победа!")
+      end
+      if not winners[name] then
+          print("Ещё одна победа!")
+      end
+    options: ["Победа!", "Ещё одна победа!", "Обе строчки"]
+    answer: 0
+    predict: true
+    explain: "После первой проверки winners[\"Робо\"] = true, поэтому вторая проверка не пропускает."
+    hint: "Что лежит в winners[name] после первого if?"
+
+  - type: poll
+    question: "Как опубликовать игру из Roblox Studio?"
+    options: ["File → Publish to Roblox", "Отправить файл другу", "Нажать Play"]
+    answer: 0
+    explain: "File → Publish to Roblox — и игра появится на Roblox."
+
+  - type: assemble
+    project: Obby
+    roblox: true
+    task: |
+      🧩 **Кусочек игры №7 — последний!** Собираем блоками.
+      Порядок: подключения → лава → дверь-секрет → финиш.
+    pieces:
+      - "local Players = game:GetService(\"Players\")\nlocal Rules = require(game.ServerScriptService.Rules)\nlocal winners = {}\nprint(\"Игра \" .. Rules.gameName .. \" запущена!\")"
+      - "for _, lava in ipairs(workspace.Lava:GetChildren()) do\n    lava.Touched:Connect(function(hit)\n        local humanoid = hit.Parent:FindFirstChild(\"Humanoid\")\n        if humanoid then\n            humanoid.Health = 0\n        end\n    end)\nend"
+      - "workspace.Door.Touched:Connect(function(hit)\n    local player = Players:GetPlayerFromCharacter(hit.Parent)\n    if player and Rules.canOpenDoor(player.leaderstats[\"Монеты\"].Value) then\n        workspace.Door.Transparency = 0.6\n        workspace.Door.CanCollide = false\n    end\nend)"
+      - "workspace.Finish.Touched:Connect(function(hit)\n    local player = Players:GetPlayerFromCharacter(hit.Parent)\n    if player and not winners[player] then\n        winners[player] = true\n        player.leaderstats[\"Победы\"].Value += 1\n        player:LoadCharacter()\n        task.wait(2)\n        winners[player] = nil\n    end\nend)"
+    explain: |
+      Лава возвращает на старт, дверь открывается через твою `Rules.canOpenDoor`,
+      а финиш засчитывает победу и отправляет на новый круг. Игра собрана! 🎉
+    hint: "Сначала подключения, потом лава, дверь и финиш — в том порядке, как игрок их встречает."
+
+  - type: doc
+    title: "🎓 Курс пройден!"
+    text: |
+      Ты прошёл все 7 дней и **сам собрал игру** из 7 кусочков: настройки, дверь, монеты, звания, лава и финиш.
+      Нажми «Завершить день» — и я пришлю файл с твоей игрой и инструкцию, как её опубликовать 🚀

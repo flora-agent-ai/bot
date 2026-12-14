@@ -1,0 +1,102 @@
+day: 5
+title: "Тайкон готов"
+goal: "Владелец участка и доход каждую секунду — и публикация"
+topics: ["while true do и task.wait", "где ставить бесконечный цикл", "PlayerRemoving", "DataStoreService (идея)"]
+
+steps:
+  - type: doc
+    title: "💰 День 5: финал!"
+    text: |
+      Осталось сердце тайкона: **доход каждую секунду**. И ещё — кто владелец участка.
+      Соберёшь последний скрипт — и я пришлю тебе твой тайкон файлом!
+
+  - type: doc
+    title: "📖 Бесконечный цикл с паузой"
+    text: |
+      `while true do` повторяет код **вечно**. А `task.wait(1)` внутри делает паузу в 1 секунду.
+      Вместе получается «каждую секунду делай вот это».
+    code: |
+      while true do
+          task.wait(1)
+          print("Прошла секунда")
+      end
+
+  - type: fact
+    text: |
+      Если написать `while true do` **без** `task.wait`, Roblox остановит скрипт с ошибкой:
+      такой цикл не даёт игре сделать ничего другого — ни нарисовать кадр, ни сдвинуть игрока ⛔
+
+  - type: choice
+    question: "Сколько денег будет через 10 секунд при доходе 6 в секунду?"
+    code: |
+      local cash = 0
+      local income = 6
+      for second = 1, 10 do
+          cash += income
+      end
+      print(cash)
+    options: ["60", "16", "6"]
+    answer: 0
+    predict: true
+    explain: "10 раз по 6 — это 60. Так и работает доход в тайконе."
+
+  - type: choice
+    question: "Где должен стоять цикл `while true do` в скрипте?"
+    options: ["В самом конце скрипта", "В самом начале", "Где угодно"]
+    answer: 0
+    explain: "Цикл никогда не заканчивается — код после него не выполнится никогда. Поэтому он всегда последний."
+    hint: "Что будет со строками после бесконечного цикла?"
+
+  - type: doc
+    title: "📖 Владелец уходит"
+    text: |
+      `Players.PlayerRemoving` — событие «игрок вышел». Если ушёл владелец,
+      освобождаем участок: другой игрок сможет встать на синюю площадку и продолжить.
+    code: |
+      Players.PlayerRemoving:Connect(function(player)
+          if player == Tycoon.owner then
+              Tycoon.owner = nil
+          end
+      end)
+
+  - type: choice
+    question: "Что будет, если не обрабатывать выход владельца?"
+    options: ["Участок останется занят навсегда", "Игра закроется", "Ничего не изменится"]
+    answer: 0
+    explain: "Tycoon.owner так и будет указывать на ушедшего игрока, и никто другой участок не займёт."
+
+  - type: fact
+    text: |
+      Чтобы деньги сохранялись между заходами, в Roblox есть **DataStoreService**.
+      Он работает в опубликованной игре, а в Studio — только если в настройках включить доступ к API.
+      Это отличная следующая цель для твоего тайкона 💾
+
+  - type: poll
+    question: "Зачем нужен task.wait(1) в цикле дохода?"
+    options: ["Деньги капают раз в секунду, и игра не зависает", "Чтобы деньги удваивались", "Он не нужен"]
+    answer: 0
+    explain: "Пауза делает доход «в секунду» и даёт игре работать."
+
+  - type: assemble
+    project: Money
+    roblox: true
+    task: |
+      🧩 **Кусочек тайкона №7 — последний!** Собираем блоками.
+      Порядок: подключения → деньги новому игроку → синяя площадка владельца → владелец ушёл → доход каждую секунду.
+    pieces:
+      - "local Players = game:GetService(\"Players\")\nlocal Tycoon = require(game.ServerScriptService.Tycoon)"
+      - "Players.PlayerAdded:Connect(function(player)\n    local stats = Instance.new(\"Folder\")\n    stats.Name = \"leaderstats\"\n    stats.Parent = player\n    local cash = Instance.new(\"IntValue\")\n    cash.Name = \"Деньги\"\n    cash.Value = Tycoon.startCash\n    cash.Parent = stats\nend)"
+      - "workspace.ClaimPad.Touched:Connect(function(hit)\n    local player = Players:GetPlayerFromCharacter(hit.Parent)\n    if player and Tycoon.owner == nil then\n        Tycoon.owner = player\n        workspace.ClaimPad.Transparency = 0.7\n        print(player.Name .. \" теперь владелец тайкона \" .. Tycoon.name)\n    end\nend)"
+      - "Players.PlayerRemoving:Connect(function(player)\n    if player == Tycoon.owner then\n        Tycoon.owner = nil\n        workspace.ClaimPad.Transparency = 0\n    end\nend)"
+      - "while true do\n    task.wait(1)\n    if Tycoon.owner then\n        Tycoon.owner.leaderstats[\"Деньги\"].Value += Tycoon.income()\n    end\nend"
+    explain: |
+      Новый игрок получает стартовые деньги, синяя площадка делает его владельцем, а цикл в самом конце
+      каждую секунду начисляет доход через твою `Tycoon.income`. Тайкон собран! 🎉
+    hint: "Бесконечный цикл — всегда в самом конце. Остальное — в порядке из задания."
+
+  - type: doc
+    title: "🎓 Курс «Тайкон» пройден!"
+    text: |
+      Ты **сам собрал тайкон** из 7 кусочков: настройки, здания, поиск, доход, проверка покупки, магазин и деньги.
+      Нажми «Завершить день» — и я пришлю файл с твоим тайконом и инструкцию, как его опубликовать 🚀
+      Идеи, куда расти дальше, — во вкладке «📚 Почитать».
