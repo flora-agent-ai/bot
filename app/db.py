@@ -1,13 +1,18 @@
-"""SQLite: ученики, прогресс по курсам, викторины, банк вопросов квиза, игры учеников.
+"""База: ученики, прогресс по курсам, викторины, банк вопросов квиза, игры учеников, доступ.
 
-Запросы крошечные, поэтому обычный sqlite3 без пула и потоков.
+Две базы на выбор: SQLite-файл (компьютер, тесты) или PostgreSQL (сервер: DATABASE_URL).
+Запросы крошечные, поэтому обычное синхронное подключение без пула и потоков.
+SQL пишется так, чтобы работал в обеих: ON CONFLICT вместо INSERT OR …, RETURNING вместо lastrowid.
 """
 
 import hashlib
 import json
+import logging
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -73,6 +78,10 @@ CREATE TABLE IF NOT EXISTS access (          -- кого пустил или з�
     name     TEXT NOT NULL DEFAULT '',
     added_on TEXT
 );
+CREATE TABLE IF NOT EXISTS kv (              -- служебные настройки: ключ telegra.ph и т.п.
+    key    TEXT PRIMARY KEY,
+    value  TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS quiz_seen (
     user_id  INTEGER NOT NULL,
     qid      INTEGER NOT NULL,
@@ -136,11 +145,82 @@ def question_hash(q: dict) -> str:
     return hashlib.sha1(key).hexdigest()
 
 
-def _columns(conn: sqlite3.Connection, table: str) -> set[str]:
+class Row(tuple):
+    """Строка результата для PostgreSQL: как sqlite3.Row — row[0], row["name"], dict(row)."""
+
+    def __new__(cls, names, values):
+        row = super().__new__(cls, values)
+        row._names = names
+        return row
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return tuple.__getitem__(self, self._names.index(key))
+        return tuple.__getitem__(self, key)
+
+    def keys(self):
+        return list(self._names)
+
+
+def _pg_rows(cursor):
+    names = [c.name for c in cursor.description or []]
+    return lambda values: Row(names, values)
+
+
+def to_postgres(sql: str) -> str:
+    """Схема и запросы SQLite → PostgreSQL: id Telegram не влезают в 32 бита, плейсхолдеры %s."""
+    sql = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+    sql = sql.replace("INTEGER", "BIGINT")
+    return sql.replace("?", "%s")
+
+
+class Conn:
+    """Одно подключение к SQLite или PostgreSQL с одинаковым интерфейсом: execute → курсор со строками Row."""
+
+    def __init__(self, target: Path | str):
+        self.url = str(target)
+        self.postgres = self.url.startswith(("postgres://", "postgresql://"))
+        self._connect()
+
+    def _connect(self) -> None:
+        if self.postgres:
+            import psycopg  # нужен только на сервере
+            self.raw = psycopg.connect(self.url, autocommit=True, row_factory=_pg_rows)
+        else:
+            path = Path(self.url)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self.raw = sqlite3.connect(path)
+            self.raw.row_factory = sqlite3.Row
+
+    def execute(self, sql: str, params=()):
+        if not self.postgres:
+            return self.raw.execute(sql, params)
+        import psycopg
+        try:
+            return self.raw.execute(to_postgres(sql), params)
+        except psycopg.OperationalError:  # сервер базы перезапускали — подключаемся заново и повторяем
+            log.warning("PostgreSQL: подключение потеряно, переподключаюсь")
+            self._connect()
+            return self.raw.execute(to_postgres(sql), params)
+
+    def script(self, sql: str) -> None:
+        if not self.postgres:
+            self.raw.executescript(sql)
+            return
+        for statement in sql.split(";"):
+            if statement.strip():
+                self.execute(statement)
+
+    def commit(self) -> None:
+        if not self.postgres:  # PostgreSQL работает в autocommit
+            self.raw.commit()
+
+
+def _columns(conn, table: str) -> set[str]:
     return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
 
 
-def migrate(conn: sqlite3.Connection) -> None:
+def migrate(conn) -> None:
     """Базы первой версии (один курс): переносим прогресс в курс obby и добавляем колонки track."""
     users = _columns(conn, "users")
     if users and "track" not in users:
@@ -152,8 +232,8 @@ def migrate(conn: sqlite3.Connection) -> None:
                      "day_done INTEGER NOT NULL DEFAULT 0, day_done_on TEXT, cur_day INTEGER, "
                      "cur_step INTEGER NOT NULL DEFAULT 0, scratch TEXT NOT NULL DEFAULT '{}', "
                      "PRIMARY KEY (user_id, track))")
-        conn.execute("INSERT OR IGNORE INTO progress SELECT id, 'obby', day_done, day_done_on, cur_day, "
-                     "cur_step, scratch FROM users WHERE day_done > 0 OR cur_day IS NOT NULL")
+        conn.execute("INSERT INTO progress SELECT id, 'obby', day_done, day_done_on, cur_day, "
+                     "cur_step, scratch FROM users WHERE day_done > 0 OR cur_day IS NOT NULL ON CONFLICT DO NOTHING")
         for col in ("day_done", "day_done_on", "cur_day", "cur_step", "scratch"):
             conn.execute(f"ALTER TABLE users DROP COLUMN {col}")
     for table in ("polls", "quiz_pool"):
@@ -172,12 +252,30 @@ def migrate(conn: sqlite3.Connection) -> None:
 
 
 class DB:
-    def __init__(self, path: Path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path)
-        self.conn.row_factory = sqlite3.Row
-        migrate(self.conn)
-        self.conn.executescript(SCHEMA)
+    def __init__(self, target: Path | str):
+        """target — путь к файлу SQLite или адрес PostgreSQL (postgresql://…)."""
+        self.conn = Conn(target)
+        if not self.conn.postgres:  # базы первых версий бывают только в SQLite
+            migrate(self.conn)
+        self.conn.script(SCHEMA)
+
+    @property
+    def postgres(self) -> bool:
+        return self.conn.postgres
+
+    def is_empty(self) -> bool:
+        return self.conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+
+    # --- служебные значения ---
+
+    def get_kv(self, key: str) -> str | None:
+        row = self.conn.execute("SELECT value FROM kv WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def set_kv(self, key: str, value: str) -> None:
+        self.conn.execute("INSERT INTO kv (key, value) VALUES (?, ?) "
+                          "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (key, value))
+        self.conn.commit()
 
     # --- ученики ---
 
@@ -205,7 +303,7 @@ class DB:
 
     def all_users(self, with_blocked: bool = False) -> list[User]:
         where = "" if with_blocked else " WHERE blocked = 0"
-        ids = [r[0] for r in self.conn.execute(f"SELECT id FROM users{where} ORDER BY last_active DESC, id")]
+        ids = [r[0] for r in self.conn.execute(f"SELECT id FROM users{where} ORDER BY last_active DESC NULLS LAST, id")]
         return [self.get_user(i) for i in ids]
 
     # --- доступ ---
@@ -213,7 +311,8 @@ class DB:
     def set_access(self, key: str, allowed: bool, name: str = "", today: str | None = None) -> None:
         self.conn.execute(
             "INSERT INTO access (key, allowed, name, added_on) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE "
-            "SET allowed = excluded.allowed, name = CASE WHEN excluded.name != '' THEN excluded.name ELSE name END",
+            "SET allowed = excluded.allowed, "
+            "name = CASE WHEN excluded.name != '' THEN excluded.name ELSE access.name END",
             (key.lower(), int(allowed), name, today),
         )
         self.conn.commit()
@@ -249,7 +348,8 @@ class DB:
     def update_progress(self, user_id: int, track: str, **fields) -> None:
         if "scratch" in fields:
             fields["scratch"] = json.dumps(fields["scratch"], ensure_ascii=False)
-        self.conn.execute("INSERT OR IGNORE INTO progress (user_id, track) VALUES (?, ?)", (user_id, track))
+        self.conn.execute("INSERT INTO progress (user_id, track) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                          (user_id, track))
         cols = ", ".join(f"{k} = ?" for k in fields)
         self.conn.execute(f"UPDATE progress SET {cols} WHERE user_id = ? AND track = ?",
                           (*fields.values(), user_id, track))
@@ -258,7 +358,8 @@ class DB:
     # --- игра ученика ---
 
     def set_var(self, user_id: int, key: str, value: str) -> None:
-        self.conn.execute("INSERT OR REPLACE INTO user_vars VALUES (?, ?, ?)", (user_id, key, value))
+        self.conn.execute("INSERT INTO user_vars (user_id, key, value) VALUES (?, ?, ?) "
+                          "ON CONFLICT (user_id, key) DO UPDATE SET value = excluded.value", (user_id, key, value))
         self.conn.commit()
 
     def get_vars(self, user_id: int) -> dict[str, str]:
@@ -266,7 +367,8 @@ class DB:
         return {k: v for k, v in rows}
 
     def save_part(self, user_id: int, track: str, file: str, day: int, step: int, code: str) -> None:
-        self.conn.execute("INSERT OR REPLACE INTO project_parts VALUES (?, ?, ?, ?, ?, ?)",
+        self.conn.execute("INSERT INTO project_parts (user_id, track, file, day, step, code) VALUES (?, ?, ?, ?, ?, ?) "
+                          "ON CONFLICT (user_id, track, day, step) DO UPDATE SET file = excluded.file, code = excluded.code",
                           (user_id, track, file, day, step, code))
         self.conn.commit()
 
@@ -279,11 +381,13 @@ class DB:
     # --- встроенные викторины Telegram ---
 
     def save_poll(self, poll_id: str, user_id: int, track: str, day: int, step: int, answer: int) -> None:
-        self.conn.execute("INSERT OR REPLACE INTO polls (poll_id, user_id, day, step, answer, track) "
-                          "VALUES (?, ?, ?, ?, ?, ?)", (poll_id, user_id, day, step, answer, track))
+        self.conn.execute("INSERT INTO polls (poll_id, user_id, day, step, answer, track) VALUES (?, ?, ?, ?, ?, ?) "
+                          "ON CONFLICT (poll_id) DO UPDATE SET user_id = excluded.user_id, day = excluded.day, "
+                          "step = excluded.step, answer = excluded.answer, track = excluded.track",
+                          (poll_id, user_id, day, step, answer, track))
         self.conn.commit()
 
-    def get_poll(self, poll_id: str) -> sqlite3.Row | None:
+    def get_poll(self, poll_id: str):
         return self.conn.execute("SELECT * FROM polls WHERE poll_id = ?", (poll_id,)).fetchone()
 
     # --- банк вопросов квиза ---
@@ -291,12 +395,13 @@ class DB:
     def add_question(self, q: dict, track: str, max_day: int, source: str, checked: bool) -> int | None:
         """Добавляет вопрос; повтор (тот же текст и код) молча пропускается. Возвращает id или None."""
         data = {k: q[k] for k in ("question", "code", "numbered", "options", "answer", "explain") if k in q}
-        cur = self.conn.execute(
-            "INSERT OR IGNORE INTO quiz_pool (max_day, source, checked, hash, data, track) VALUES (?, ?, ?, ?, ?, ?)",
+        row = self.conn.execute(
+            "INSERT INTO quiz_pool (max_day, source, checked, hash, data, track) VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (hash) DO NOTHING RETURNING id",
             (max_day, source, int(checked), question_hash(q), json.dumps(data, ensure_ascii=False), track),
-        )
+        ).fetchone()
         self.conn.commit()
-        return cur.lastrowid if cur.rowcount else None
+        return row[0] if row else None
 
     def get_question(self, qid: int) -> Question | None:
         row = self.conn.execute("SELECT * FROM quiz_pool WHERE id = ?", (qid,)).fetchone()
@@ -320,7 +425,7 @@ class DB:
         return [json.loads(r[0])["question"] for r in rows]
 
     def mark_seen(self, user_id: int, qid: int) -> None:
-        self.conn.execute("INSERT OR IGNORE INTO quiz_seen VALUES (?, ?)", (user_id, qid))
+        self.conn.execute("INSERT INTO quiz_seen (user_id, qid) VALUES (?, ?) ON CONFLICT DO NOTHING", (user_id, qid))
         self.conn.commit()
 
     def reset_seen(self, user_id: int, track: str) -> None:
@@ -329,7 +434,7 @@ class DB:
         self.conn.commit()
 
     @staticmethod
-    def _question(row: sqlite3.Row) -> Question:
+    def _question(row) -> Question:
         data = json.loads(row["data"])
         return Question(id=row["id"], track=row["track"], max_day=row["max_day"], source=row["source"],
                         checked=bool(row["checked"]), question=data["question"],

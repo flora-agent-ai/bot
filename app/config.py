@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     # Для отладки: открыть все дни сразу, без ожидания следующего дня
     unlock_all: bool = False
 
+    # База. Пусто — файл SQLite в data_dir (для компьютера). На сервере — PostgreSQL:
+    # DATABASE_URL=postgresql://user:password@host:5432/db (Relaxdev задаёт его сам при создании базы).
+    database_url: str = ""
+    # Перенос учеников с компьютера: строка из `python -m app.transfer export`; грузится только в пустую базу
+    import_data: str = ""
+
     data_dir: Path = Path("data")
     content_dir: Path = Path("content")
 

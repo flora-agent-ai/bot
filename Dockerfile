@@ -7,6 +7,6 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY content ./content
-# data/ — база учеников и ключ telegra.ph: подключайте постоянный диск, иначе прогресс пропадёт
+# База: DATABASE_URL (PostgreSQL) — или постоянный диск для data/, иначе прогресс пропадёт
 VOLUME /app/data
 CMD ["python", "-m", "app.main"]

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -29,9 +30,21 @@ def course(courses):
     return courses["obby"]
 
 
+def fresh_db(tmp_dir: Path) -> DB:
+    """SQLite в папке теста или, если задан TEST_DATABASE_URL, чистый PostgreSQL."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        return DB(tmp_dir / "test.db")
+    import psycopg
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute("DROP SCHEMA public CASCADE")
+        conn.execute("CREATE SCHEMA public")
+    return DB(url)
+
+
 @pytest.fixture
 def ctx(settings, courses) -> AppContext:
-    db = DB(settings.data_dir / "test.db")
+    db = fresh_db(settings.data_dir)
     quiz = QuizBank(db, courses, settings)
     quiz.seed_from_courses()
     return AppContext(settings, db, courses, load_articles(settings.content_dir), quiz)

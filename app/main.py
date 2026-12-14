@@ -14,7 +14,8 @@ from .config import Settings
 from .content import load_articles, load_courses
 from .db import DB
 from .quiz import QuizBank
-from .telegraph import Telegraph
+from .transfer import import_data
+from .telegraph import DBState, FileState, Telegraph
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +28,14 @@ async def main() -> None:
 
     courses = load_courses(settings.content_dir)
     articles = load_articles(settings.content_dir)
-    db = DB(settings.data_dir / "luaokurs.db")
+    db = DB(settings.database_url or settings.data_dir / "luaokurs.db")
+    log.info("База: %s", "PostgreSQL" if db.postgres else f"SQLite {settings.data_dir / 'luaokurs.db'}")
+    if settings.import_data:
+        counts = import_data(db, settings.import_data)
+        if counts is None:
+            log.info("IMPORT_DATA: база уже не пустая — перенос пропущен (переменную можно удалить)")
+        else:
+            log.info("IMPORT_DATA: перенесено %s", ", ".join(f"{k} {v}" for k, v in counts.items()))
     quiz = QuizBank(db, courses, settings)
     added = quiz.seed_from_courses()
     for c in courses.values():
@@ -79,7 +87,11 @@ async def publish_articles(bot: Bot, ctx: AppContext) -> None:
     """Выкладывает статьи на telegra.ph; пока не готово (или если не вышло) — статьи читаются в боте."""
     try:
         me = await bot.me()
-        tg = Telegraph(ctx.settings.data_dir / "telegraph.json", ctx.settings.telegraph_author)
+        state = DBState(ctx.db)
+        legacy = FileState(ctx.settings.data_dir / "telegraph.json")
+        if state.load() is None and legacy.load():  # раньше ключ лежал в файле — переносим в базу
+            state.save(legacy.load())
+        tg = Telegraph(state, ctx.settings.telegraph_author)
         urls = await tg.sync(ctx.articles, f"https://t.me/{me.username}")
         ctx.article_urls.update(urls)
         log.info("Telegraph: опубликовано статей %s из %s", len(urls), len(ctx.articles))

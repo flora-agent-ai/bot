@@ -1,8 +1,8 @@
 """Статьи на telegra.ph: в Telegram такие ссылки открываются «мгновенным просмотром», как посты в каналах.
 
 Включается в .env: TELEGRAPH=true. Страницы на telegra.ph публичные и не удаляются — их можно только
-переписать. Адреса страниц и ключ аккаунта лежат в data/telegraph.json; изменённые статьи переписываются
-при следующем запуске бота.
+переписать. Адреса страниц и ключ аккаунта хранятся в базе (ключ kv «telegraph»), изменённые статьи
+переписываются при следующем запуске бота.
 """
 
 import hashlib
@@ -120,22 +120,47 @@ async def http_call(method: str, params: dict) -> dict:
     return data["result"]
 
 
+class FileState:
+    """Состояние в JSON-файле (тесты и старые установки)."""
+
+    def __init__(self, path: Path):
+        self.path = path
+
+    def load(self) -> dict | None:
+        return json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else None
+
+    def save(self, state: dict) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+class DBState:
+    """Состояние в базе бота — переживает пересборку сервера."""
+
+    def __init__(self, db, key: str = "telegraph"):
+        self.db, self.key = db, key
+
+    def load(self) -> dict | None:
+        raw = self.db.get_kv(self.key)
+        return json.loads(raw) if raw else None
+
+    def save(self, state: dict) -> None:
+        self.db.set_kv(self.key, json.dumps(state, ensure_ascii=False))
+
+
 class Telegraph:
-    def __init__(self, state_path: Path, author: str, call: Call = http_call, upload=http_upload):
-        self.path = state_path
+    def __init__(self, state: Path | FileState | DBState, author: str, call: Call = http_call, upload=http_upload):
+        self.state = FileState(state) if isinstance(state, Path) else state
         self.author = author
         self.call = call
         self.upload = upload
         self.upload_broken = False  # telegra.ph отказал в загрузке — больше не пробуем до перезапуска
 
     def _load(self) -> dict:
-        if self.path.exists():
-            return json.loads(self.path.read_text(encoding="utf-8"))
-        return {"token": "", "pages": {}, "covers": {}}
+        return self.state.load() or {"token": "", "pages": {}, "covers": {}}
 
     def _save(self, state: dict) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        self.state.save(state)
 
     async def sync(self, articles: list[Article], bot_url: str = "") -> dict[str, str]:
         """Публикует новые статьи и переписывает изменённые. Возвращает {id статьи: ссылка}."""

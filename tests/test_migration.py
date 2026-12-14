@@ -43,3 +43,31 @@ def test_v1_database_is_migrated(tmp_path):
 
     DB(path)  # повторное открытие ничего не ломает
     assert db.get_progress(1, "obby").day_done == 3
+
+
+def test_transfer_to_empty_database_only(tmp_path):
+    from app.transfer import export_data, import_data
+    src = DB(tmp_path / "src.db")
+    src.ensure_user(9059011954, "Аня", 17, "anya")  # длинный id — как у настоящих аккаунтов
+    src.update_user(9059011954, xp=120, quiz_qid=5)
+    src.update_progress(9059011954, "obby", day_done=2, scratch={"picked": [1]})
+    src.set_var(9059011954, "game_name", "Лавовый замок")
+    src.save_part(9059011954, "obby", "Rules", 1, 15, "Rules.coinValue = 1")
+    src.set_access("anya", True, "Аня", "2026-12-15")
+    (tmp_path / "telegraph.json").write_text('{"token": "t", "pages": {}}', encoding="utf-8")
+    blob = export_data(src, tmp_path / "telegraph.json")
+
+    from conftest import fresh_db
+    dst = fresh_db(tmp_path)  # с TEST_DATABASE_URL — настоящий PostgreSQL, как на сервере
+    counts = import_data(dst, blob)
+    assert counts["users"] == 1 and counts["kv"] == 1
+    u = dst.get_user(9059011954)
+    assert u.xp == 120 and u.quiz_qid is None and u.username == "anya"
+    assert dst.get_progress(9059011954, "obby").scratch == {"picked": [1]}
+    assert dst.get_vars(9059011954) == {"game_name": "Лавовый замок"}
+    assert dst.get_parts(9059011954, "obby") == {(1, 15): ("Rules", "Rules.coinValue = 1")}
+    assert dst.access_state(0, "anya") is True and dst.get_kv("telegraph")
+
+    dst.update_user(9059011954, xp=500)
+    assert import_data(dst, blob) is None  # база уже не пустая — не трогаем
+    assert dst.get_user(9059011954).xp == 500

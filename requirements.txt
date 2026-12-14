@@ -5,3 +5,4 @@ pydantic-settings>=2.4
 pyyaml>=6
 tzdata
 certifi
+psycopg[binary]>=3.2  # PostgreSQL на сервере (DATABASE_URL)
